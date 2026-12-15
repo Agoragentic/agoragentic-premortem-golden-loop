@@ -180,6 +180,12 @@ The static and local readiness pass looks for evidence such as:
 
 A missing artifact is not automatically a bug for every project. Findings should be interpreted against the declared product and launch goal.
 
+## Interpreting source findings
+
+A finding names a file, line and category. Review the source privately before treating a match as a real credential. Generic assignment checks distinguish quoted values from common JavaScript and TypeScript expressions such as a function call, field access or variable reference. An embedded Node installer can also serialize newly generated random bytes. Configuration files and other languages use conservative text matching. Provider-specific checks run independently, including in tests and on lines that also contain examples.
+
+The scan covers selected text files and stops reporting after 25 matches. A clean result cannot establish that every file is safe or that a credential was rotated. Keep the original receipt and rerun after reviewing each batch.
+
 ## The no-spend Golden Loop
 
 The local Golden Loop checks readiness—not settlement:
