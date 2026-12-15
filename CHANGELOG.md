@@ -2,6 +2,15 @@
 
 All notable changes to Agoragentic Premortem Golden Loop are documented here.
 
+## [0.1.8] - 2026-12-15
+
+### Fixed
+- Distinguish common JavaScript and TypeScript references and generated values from literal credentials in local premortems.
+- Check mixed lines for additional assignments and provider-specific matches even when one value is an example. Reports retain file and line evidence without printing matched values.
+
+### Added
+- Regression tests for source expressions, test fixtures, configuration values and redacted findings.
+
 ## [0.1.7] - 2026-07-22
 
 ### Security

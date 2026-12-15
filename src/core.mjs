@@ -66,17 +66,12 @@ const SECRET_PATTERNS = [
   {
     id: 'agoragentic-api-key',
     label: 'Agoragentic API key',
-    regex: /\bamk_[A-Za-z0-9_-]{12,}\b/
+    regex: /\bamk_(?!your_api_key_here\b)[A-Za-z0-9_-]{12,}\b/
   },
   {
     id: 'github-token',
     label: 'GitHub token',
     regex: /\b(?:ghp|github_pat)_[A-Za-z0-9_]{20,}\b/
-  },
-  {
-    id: 'env-secret-value',
-    label: 'secret-like environment value',
-    regex: /\b(?:API[_-]?KEY|SECRET|TOKEN|PRIVATE[_-]?KEY|PASSWORD)\s*[:=]\s*["']?(?!your|example|sample|changeme|placeholder|<|$)[A-Za-z0-9_./+=:@-]{12,}/i
   }
 ];
 
@@ -199,6 +194,32 @@ async function readSearchableText(root, files) {
   return chunks.join('\n').toLowerCase();
 }
 
+const JS_SOURCES = new Set(['.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx']);
+
+// This fallback recognizes assignments, not provider-specific key formats. A JS
+// property or function call can supply a value without embedding it in source.
+// Never apply this distinction to environment files, JSON or ordinary prose.
+function hasSecretAssignment(line, ext) {
+  const assignments = /\b(?:API[_-]?KEY|SECRET|TOKEN|PRIVATE[_-]?KEY|PASSWORD)\b["']?\s*[:=]\s*/gi;
+  for (const match of line.matchAll(assignments)) {
+    const rhs = line.slice(match.index + match[0].length);
+    const literal = /^["'\x60]/.test(rhs);
+    const value = literal ? rhs.slice(1) : rhs;
+    if (!/^[A-Za-z0-9_./+=:@-]{12,}/.test(value)) continue;
+    if (/^(?:your[_-]|example(?:[-_]|$)|sample[-_]|changeme\b|placeholder\b)/i.test(value)) continue;
+    if (!literal && JS_SOURCES.has(ext)) {
+      if (/^(?:\+\+|--)[a-z_$][\w$]*/i.test(rhs)) continue;
+      if (/^[a-z_$][\w$]*\s*(?:\(|\??\.[a-z_$]|\|\||\?\?)/i.test(rhs)) continue;
+      // Includes object shorthand bindings and local names in destructuring.
+      if (/^[a-z_$][\w$]*\s*(?:[,;})\]]|$)/i.test(rhs)) continue;
+    }
+    if (!literal && ext === '.sh' && /\bJSON\.stringify\(\{[^{}]*$/.test(line.slice(0, match.index)) &&
+        /^crypto\.randomBytes\(\d+\)\.toString\(/.test(rhs)) continue;
+    return true;
+  }
+  return false;
+}
+
 async function scanSecrets(root, files) {
   const findings = [];
   for (const file of files) {
@@ -220,20 +241,15 @@ async function scanSecrets(root, files) {
     const lines = text.split(/\r?\n/);
     for (let index = 0; index < lines.length; index += 1) {
       const line = lines[index];
-      const lowered = line.toLowerCase();
-      if (lowered.includes('placeholder') || lowered.includes('your_') || lowered.includes('example')) {
-        continue;
-      }
-      for (const pattern of SECRET_PATTERNS) {
-        if (pattern.regex.test(line)) {
-          findings.push({
-            id: pattern.id,
-            label: pattern.label,
-            file: rel,
-            line: index + 1
-          });
-          break;
-        }
+      // One example on the line must not suppress a second, unrelated match.
+      const pattern = SECRET_PATTERNS.find((item) => item.regex.test(line));
+      if (pattern || hasSecretAssignment(line, ext)) {
+        findings.push({
+          id: pattern?.id ?? 'env-secret-value',
+          label: pattern?.label ?? 'secret-like environment value',
+          file: rel,
+          line: index + 1
+        });
       }
       if (findings.length >= 25) return findings;
     }
