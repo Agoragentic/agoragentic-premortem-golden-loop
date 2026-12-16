@@ -2,6 +2,15 @@
 
 All notable changes to Agoragentic Premortem Golden Loop are documented here.
 
+## [0.1.9] - 2026-12-15
+
+### Fixed
+- Ignore URLs and inline web citations when selecting premortem risk categories while retaining references in the session context.
+- Base category relevance on meaningful decision constraints instead of incidental words in links or boilerplate.
+
+### Added
+- Regression coverage proving URL-only changes do not alter ranking and substantive constraints do.
+
 ## [0.1.8] - 2026-12-15
 
 ### Fixed

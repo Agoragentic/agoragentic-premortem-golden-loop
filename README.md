@@ -221,6 +221,8 @@ npx agoragentic-premortem-golden-loop@latest session \
   --success "Observable success condition"
 ```
 
+The local scorer uses words in the plan and project context. It ignores web URLs and inline web citations when selecting risk categories, while retaining those references in the session context. Scores are prompts for review, not measured probabilities.
+
 The session records:
 
 - raw failure reasons;

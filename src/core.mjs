@@ -2170,8 +2170,27 @@ function nextContextQuestion(missing) {
   return 'What context should this premortem use?';
 }
 
+// Score the decision, leaving the original text and references in the report.
+function decisionText(input) {
+  // Markdown reference links retain a meaningful label even after the destination
+  // is removed. Drop both parts for scoring, including collapsed references.
+  return input
+    .replace(/!?\[[^\]\n]{0,500}\]\[[^\]\n]{0,500}\]/g, ' ')
+    .replace(/\[[^\]\n]{1,500}\]:\s*(?=<?\S+\.\S+)/g, ' ')
+    .replace(/!?\[[^\]\n]{0,500}\]\(\s*(?:(?:https?:\/\/|www\.)|[\w.-]+\.[a-z]{2,63}\b)[^\n)]*\)/gi, ' ')
+    .replace(/\b(?:https?:\/\/|www\.)[^\s<>]+/gi, ' ')
+    .replace(/\b(?:[a-z0-9-]{1,63}\.){1,12}[a-z]{2,63}\b(?:[/?#:][^\s<>]*)?/gi, ' ')
+    .toLowerCase();
+}
+
 function generateFailureReasons(context) {
-  const text = `${context.what}\n${context.who}\n${context.success}\n${context.plan_text}`.toLowerCase();
+  const text = decisionText([context.what, context.who, context.success, context.plan_text].join('\n'));
+  const install = /\b(?:repos?|repositor(?:y|ies)|install(?:ing|ation|ers?|able)?|github|cli)\b/.test(text);
+  const software = /\b(?:oss|open[- ]source|packages?|sdk|software)\b/.test(text);
+  const evidence = /\b(?:golden loop|receipts?|proofs?|evidence|tests?|testing|verification)\b/.test(text);
+  const sensitive = /\b(?:secrets?|paid|wallets?|usdc|api keys?|credentials?|payments?)\b/.test(text);
+  const scope = /\b(?:premortem|golden loop|multi[- ]agent|workflows?|platforms?|integrations?)\b/.test(text);
+  const agent = /\bagents?\b/.test(text);
   const candidates = [
     {
       id: 'audience-mismatch',
@@ -2197,24 +2216,24 @@ function generateFailureReasons(context) {
       assumption: `A motivated user will debug the setup path and infer the intended workflow.`,
       warning_signs: ['Issues ask basic install or first-run questions already covered in the README.', 'Users run the CLI once but no generated report or receipt appears.'],
       revision: 'Make the first-run path one command, no credentials by default, with a sample fixture and expected output committed in docs.',
-      likelihood: text.includes('repo') || text.includes('install') || text.includes('github') ? 5 : 3,
+      likelihood: install ? 5 : 3,
       severity: 4
     },
     {
       id: 'proof-gap',
-      reason: `The Golden Loop claim was not credible to users because the local report looked like analysis, not proof that the agent could install, run, produce receipts, and stay inside a no-spend boundary.`,
+      reason: `The team reported progress but could not demonstrate the promised result to the intended audience.`,
       assumption: `Users will trust the workflow without a concrete artifact trail.`,
       warning_signs: ['Users ask whether the report is just generated text.', 'Maintainers cannot point to a receipt, transcript, or reproducible check for a specific release.'],
       revision: 'Treat the local receipt, transcript, and no-spend canary output as release artifacts and publish them with every tagged release.',
-      likelihood: text.includes('golden loop') || text.includes('receipt') || text.includes('agent') ? 5 : 3,
+      likelihood: evidence ? 5 : 3,
       severity: 5
     },
     {
       id: 'scope-sprawl',
-      reason: `The project tried to be a premortem agent, release auditor, Golden Loop tester, and launch package at once, so none of the workflows felt sharp enough to become habitual.`,
+      reason: `The project spread its effort across several workflows before the first one became useful enough to repeat.`,
       assumption: `More adjacent safety features will make the product clearer instead of harder to understand.`,
       warning_signs: ['The README keeps growing but the primary command is still hard to explain in one sentence.', 'Users ask which mode they are supposed to run first.'],
-      revision: 'Separate the public story into two commands: decision premortem for plans, and Golden Loop readiness for installable agent repos.',
+      revision: 'Pick one workflow for the first trial and define the result that would justify adding another.',
       likelihood: text.includes('premortem') && text.includes('golden loop') ? 5 : 3,
       severity: 3
     },
@@ -2224,7 +2243,7 @@ function generateFailureReasons(context) {
       assumption: `Users will read the safety notes before deciding whether to run it.`,
       warning_signs: ['Security-minded users ask what leaves their machine.', 'People avoid running it on real repos until someone audits the behavior.'],
       revision: 'Keep no-spend/no-network defaults visible in the command output and document exactly what is read, written, and never transmitted.',
-      likelihood: text.includes('secret') || text.includes('paid') || text.includes('wallet') || text.includes('usdc') ? 4 : 3,
+      likelihood: sensitive ? 4 : 3,
       severity: 5
     },
     {
@@ -2247,17 +2266,14 @@ function generateFailureReasons(context) {
     }
   ];
 
-  const selected = candidates
-    .filter((item) => {
-      if (['audience-mismatch', 'distribution-gap', 'success-metric-drift'].includes(item.id)) return true;
-      if (item.id === 'onboarding-friction') return /repo|install|github|cli|agent|oss|open source/.test(text);
-      if (item.id === 'proof-gap') return /golden loop|receipt|proof|agent|test/.test(text);
-      if (item.id === 'scope-sprawl') return /premortem|golden loop|agent|oss/.test(text);
-      if (item.id === 'trust-safety') return /secret|paid|wallet|usdc|api key|repo|agent/.test(text);
-      if (item.id === 'maintenance-drag') return /oss|open source|github|repo|package|agent/.test(text);
-      return false;
-    })
-    .slice(0, 8);
+  const relevance = {
+    'onboarding-friction': install || software || agent,
+    'proof-gap': evidence || agent,
+    'scope-sprawl': scope,
+    'trust-safety': sensitive || agent || install,
+    'maintenance-drag': install || software
+  };
+  const selected = candidates.filter(item => relevance[item.id] ?? true);
 
   return selected.map((item, index) => ({
     ...item,
