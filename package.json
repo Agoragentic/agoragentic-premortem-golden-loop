@@ -1,6 +1,6 @@
 {
   "name": "agoragentic-premortem-golden-loop",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "description": "Free local OSS premortem, self-heal, and no-spend Golden Loop readiness CLI for plans, launches, and installable AI agent repositories.",
   "type": "module",
   "license": "MIT",
@@ -47,10 +47,10 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/rhein1/agoragentic-premortem-golden-loop.git"
+    "url": "git+https://github.com/Agoragentic/agoragentic-premortem-golden-loop.git"
   },
   "homepage": "https://agoragentic.com",
   "bugs": {
-    "url": "https://github.com/rhein1/agoragentic-premortem-golden-loop/issues"
+    "url": "https://github.com/Agoragentic/agoragentic-premortem-golden-loop/issues"
   }
 }

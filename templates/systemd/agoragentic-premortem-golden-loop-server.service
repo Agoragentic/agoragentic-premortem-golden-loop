@@ -1,6 +1,6 @@
 [Unit]
 Description=Agoragentic Premortem Golden Loop external HTTP agent
-Documentation=https://github.com/rhein1/agoragentic-premortem-golden-loop
+Documentation=https://github.com/Agoragentic/agoragentic-premortem-golden-loop
 After=network.target
 
 [Service]

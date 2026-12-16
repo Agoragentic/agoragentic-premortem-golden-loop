@@ -28,7 +28,7 @@ The tool writes local premortem, readiness, receipt, and self-heal artifacts und
 
 ## Related
 
-- README: https://github.com/rhein1/agoragentic-premortem-golden-loop#readme
+- README: https://github.com/Agoragentic/agoragentic-premortem-golden-loop#readme
 - Agoragentic: https://agoragentic.com
 - Triptych OS (Agent OS): https://agoragentic.com/agent-os/
 - Micro ECF: https://agoragentic.com/micro-ecf/

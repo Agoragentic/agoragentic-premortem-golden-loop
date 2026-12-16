@@ -2,6 +2,12 @@
 
 All notable changes to Agoragentic Premortem Golden Loop are documented here.
 
+## [0.1.10] - 2026-12-16
+
+### Changed
+- Moved the repository and issue links to the Agoragentic organization.
+- Request signed npm provenance explicitly in the release workflow.
+
 ## [0.1.9] - 2026-12-15
 
 ### Fixed

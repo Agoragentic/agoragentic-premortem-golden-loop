@@ -4,5 +4,5 @@ contact_links:
     url: https://www.npmjs.com/package/agoragentic-premortem-golden-loop
     about: Install and version information for the published package.
   - name: Release notes
-    url: https://github.com/rhein1/agoragentic-premortem-golden-loop/releases/tag/v0.1.0
+    url: https://github.com/Agoragentic/agoragentic-premortem-golden-loop/releases/latest
     about: Current public release artifacts and install options.
