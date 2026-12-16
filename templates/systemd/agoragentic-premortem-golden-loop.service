@@ -1,6 +1,6 @@
 [Unit]
 Description=Agoragentic Premortem Golden Loop local audit
-Documentation=https://github.com/rhein1/agoragentic-premortem-golden-loop
+Documentation=https://github.com/Agoragentic/agoragentic-premortem-golden-loop
 
 [Service]
 Type=oneshot

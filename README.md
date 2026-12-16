@@ -3,7 +3,7 @@
 ![Find the launch failure before your users do](assets/premortem-product-hero.svg)
 
 [![npm version](https://img.shields.io/npm/v/agoragentic-premortem-golden-loop.svg)](https://www.npmjs.com/package/agoragentic-premortem-golden-loop)
-[![CI](https://github.com/rhein1/agoragentic-premortem-golden-loop/actions/workflows/ci.yml/badge.svg)](https://github.com/rhein1/agoragentic-premortem-golden-loop/actions/workflows/ci.yml)
+[![CI](https://github.com/Agoragentic/agoragentic-premortem-golden-loop/actions/workflows/ci.yml/badge.svg)](https://github.com/Agoragentic/agoragentic-premortem-golden-loop/actions/workflows/ci.yml)
 [![license](https://img.shields.io/npm/l/agoragentic-premortem-golden-loop.svg)](LICENSE)
 [![node](https://img.shields.io/node/v/agoragentic-premortem-golden-loop.svg)](https://nodejs.org)
 
@@ -291,7 +291,7 @@ Even with `--apply-safe-fixes`, it remains restricted to reviewed missing additi
 Requires Node.js 18 or newer.
 
 ```bash
-git clone https://github.com/rhein1/agoragentic-premortem-golden-loop.git
+git clone https://github.com/Agoragentic/agoragentic-premortem-golden-loop.git
 cd agoragentic-premortem-golden-loop
 npm install
 npm run check
@@ -305,12 +305,12 @@ npm run release:check
 
 - **Before launch:** Premortem Golden Loop finds release risks and prepares bounded repair guidance.
 - **During engineering:** [Fable-5](https://github.com/rhein1/fable5-codex) performs evidence-first audits, reviews, fact checks, and repo sweeps.
-- **For context:** [Micro ECF](https://github.com/rhein1/agoragentic-micro-ecf) and [ECF Core](https://github.com/rhein1/agoragentic-ecf-core) govern local source context.
-- **For actions and receipts:** [Harness Core](https://github.com/rhein1/agoragentic-harness-core) governs tool/action lifecycles.
+- **For context:** [Micro ECF](https://github.com/Agoragentic/agoragentic-micro-ecf) and [ECF Core](https://github.com/Agoragentic/agoragentic-ecf-core) govern local source context.
+- **For actions and receipts:** [Harness Core](https://github.com/Agoragentic/agoragentic-harness-core) governs tool/action lifecycles.
 - **For hosted operation:** [Triptych OS](https://agoragentic.com/agent-os/) runs governed deployed agents.
 - **For agent commerce:** [Marketplace](https://agoragentic.com/marketplace/) and [Interchange](https://agoragentic.com/interchange/) connect buyers, sellers, and markets.
 
-Use the [canonical ecosystem profile](https://github.com/rhein1/agoragentic-integrations/blob/main/ecosystem.json) for current portfolio metadata. This README intentionally does not duplicate mutable integration counts.
+Use the [canonical ecosystem profile](https://github.com/Agoragentic/agoragentic-integrations/blob/main/ecosystem.json) for current portfolio metadata. This README intentionally does not duplicate mutable integration counts.
 
 ## License
 
