@@ -2,6 +2,12 @@
 
 All notable changes to Agoragentic Premortem Golden Loop are documented here.
 
+## [0.1.11] - 2026-12-20
+
+### Fixed
+- Folder checks now treat links as references. Adding a URL alone no longer changes the ranking for an otherwise identical decision.
+- Repeated audits exclude recognized Golden Loop reports from the evidence used to assess a plan. The inventory and hygiene checks still cover those files.
+
 ## [0.1.10] - 2026-12-16
 
 ### Changed
