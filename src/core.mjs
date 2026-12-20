@@ -171,6 +171,35 @@ function hasPath(files, root, candidates) {
   });
 }
 
+// Custom --out directories can sit beside real project notes. Recognize our
+// own reports by filename AND format. This only filters planning evidence;
+// the file inventory, fingerprint and raw hygiene scan still see every file.
+const REPORT_MARKDOWN = new Map([
+  ['agent-handoff.md', 'Agoragentic Handoff For local coding agent'],
+  ['ide-fix-prompt.md', 'Agoragentic Handoff For local IDE agent'],
+  ['audit-summary.md', 'Agoragentic Audit Summary'],
+  ['closure-loop.md', 'Agoragentic Closure Loop'],
+  ['doctor.md', 'Agoragentic Premortem Golden Loop Doctor'],
+  ['golden-loop.md', 'Agoragentic No-Spend Golden Loop'],
+  ['healing-plan.md', 'Agoragentic Self-Heal Plan'],
+  ['premortem.md', 'Agoragentic Premortem'],
+  ['summary.md', 'Premortem Golden Loop Receipt']
+]);
+
+function isGeneratedLoopReport(file, body) {
+  const name = path.basename(file);
+  const header = body.slice(0, 512).replace(/\r\n/g, '\n');
+  const title = /^premortem-transcript-\d{8}-\d{6}\.md$/.test(name)
+    ? 'Premortem Transcript' : REPORT_MARKDOWN.get(name);
+  if (title) return header.startsWith('# ' + title + '\n\n')
+    && /^(Generated: \d{4}-|Receipt: pgl_|You are helping improve this repository)/m.test(header);
+  if (name === 'audit-guide.html') return header.includes('<title>Agoragentic Audit Guide</title>');
+  if (/^premortem-report-\d{8}-\d{6}\.html$/.test(name)) return header.includes('<title>Premortem Report</title>');
+  if (name === 'healing-recheck.json') return /^\{\s*"premortem":\s*\{\s*"schema":\s*"agoragentic\.premortem\.v1"/.test(header);
+  return /^(audit|closure-loop|doctor|golden-loop|healing-plan|local-receipt|premortem(?:-context-needed|-session-\d{8}-\d{6})?)\.json$/.test(name)
+    && /^\{\s*"schema":\s*"agoragentic\.(?:premortem-golden-loop\.(?:audit|closure-loop|doctor|heal|local-receipt)|golden-loop\.no-spend|premortem(?:-session)?)\.v1"/.test(header);
+}
+
 async function readSearchableText(root, files) {
   const candidates = files.filter((file) => {
     const rel = relative(root, file).toLowerCase();
@@ -186,7 +215,8 @@ async function readSearchableText(root, files) {
     const stat = await statSafe(file);
     if (!stat || stat.size > 250_000) continue;
     try {
-      chunks.push(await readText(file));
+      const body = await readText(file);
+      if (!isGeneratedLoopReport(file, body)) chunks.push(body);
     } catch {
       // Ignore unreadable files; the premortem will still report structural gaps.
     }
@@ -350,7 +380,10 @@ export async function runPremortem(options = {}) {
   const files = await walkFiles(root);
   const relFiles = files.map((file) => relative(root, file));
   const basenames = fileBasenames(files);
-  const text = await readSearchableText(root, files);
+  // A cited URL can contain words like "approval" or "receipt" without
+  // documenting either. Match the plan scorer here. scanSecrets reads
+  // the original files independently.
+  const text = decisionText(await readSearchableText(root, files));
   const packageJsonPath = path.join(root, 'package.json');
   const packageJson = await readJson(packageJsonPath);
   const pyproject = await exists(path.join(root, 'pyproject.toml'));
@@ -2100,16 +2133,18 @@ async function collectWorkspaceContext(root) {
     .map((file) => relative(root, file))
     .filter((rel) => /(^|\/)(memory|docs|plans?|briefs?|strategy|launch|prd)(\/|$)|premortem|plan|brief|strategy|launch|product|roadmap/i.test(rel))
     .filter((rel) => TEXT_EXTENSIONS.has(path.extname(rel).toLowerCase()))
-    .slice(0, 8);
+    .slice(0, 64); // Allow bounded headroom for reports mixed with actual plans.
 
+  const limit = Math.min(10, snippets.length + 8);
   for (const rel of candidates) {
     if (snippets.some((item) => item.file.toLowerCase() === rel.toLowerCase())) continue;
     const full = path.join(root, rel);
     const stat = await statSafe(full);
     if (!stat || stat.size > 250_000) continue;
     const text = await readText(full).catch(() => '');
+    if (isGeneratedLoopReport(full, text)) continue;
     if (text.trim()) snippets.push({ file: slash(rel), excerpt: excerpt(text, 1200) });
-    if (snippets.length >= 10) break;
+    if (snippets.length >= limit) break;
   }
 
   return snippets;
