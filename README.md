@@ -11,6 +11,16 @@
 
 **Premortem Golden Loop is a free local audit and repair-guidance CLI for plans, launches, products, and installable AI-agent repositories.** It frames the launch as already failed, finds evidence-backed risks, checks the no-spend release loop, proposes bounded fixes, and rechecks what was actually resolved.
 
+**[Start building](https://agoragentic.com/build/)** · [Give this to your AI](https://github.com/Agoragentic/agoragentic-integrations/blob/7c37b0296dfd92fc8517010b753ab18971093b6a/docs/ONBOARDING.md#give-this-to-a-coding-assistant) · [Setup instructions](https://agoragentic.com/agent-setup.md)
+
+**Preview a local governance profile** from a reviewed checkout of [Integrations PR #696](https://github.com/Agoragentic/agoragentic-integrations/pull/696) with Node.js 20+. This command is pending release. Replace `../your-project` with an authorized local directory.
+
+```sh
+node sdk/node/agent-os.js onboard --auto --profile repository-maintainer --dir ../your-project
+```
+
+Use the local draft review as input to a premortem. Identify a failure that would stop the release. The preview leaves GitHub and local project files unchanged. Ask before installing software, changing files or creating an account.
+
 ```bash
 npx agoragentic-premortem-golden-loop@latest audit --repo .
 ```
